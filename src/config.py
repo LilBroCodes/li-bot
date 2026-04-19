@@ -11,6 +11,7 @@ CONFIG_FILE = RUN_DIR / "config.json"
 class ConfigData:
     log_dir: str = "logs"
     robot_people: str = "robots.json"
+    reply_every: int = 1000
 
 
 class Config:
@@ -41,6 +42,9 @@ class Config:
     @property
     def robot_file(self) -> Path:
         return RUN_DIR / self.data.robot_people
+
+    def reply_every(self) -> int:
+        return self.data.reply_every
 
     def read_robots(self):
         if not self.robot_file.exists():

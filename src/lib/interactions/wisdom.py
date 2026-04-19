@@ -7,15 +7,18 @@ ROBOT_MAP = {
     "i": "1"
 }
 
-async def spread(medium, weight, is_robot):
-    await medium.send(
-        translate(weighted_choice(
+async def spread(medium, weight, is_robot, reply = False):
+    text = translate(weighted_choice(
             {
                 true: weight,
                 false: 100 - weight
             }
         )(), is_robot)
-    )
+
+    if reply:
+        await medium.reply(text)
+    else:
+        await medium.channel.send(text)
 
 def translate(what: str, is_robot) -> str:
     if not is_robot: return what

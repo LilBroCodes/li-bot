@@ -32,7 +32,7 @@ async def toggle_robot(ctx: discord.ApplicationContext):
 
     await ctx.response.send_message(
         lib.interactions.wisdom.translate(
-            "You are now a robot." if added else "You are no longer a robot",
+            "You are now a robot." if added else "You are no longer a robot.",
             added
         ),
         ephemeral=True
