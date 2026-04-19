@@ -1,0 +1,58 @@
+import random
+from typing import TypeVar, Dict
+
+ROBOT_MAP = {
+    "o": "0",
+    "e": "3",
+    "i": "1"
+}
+
+async def spread(medium, weight, is_robot):
+    await medium.send(
+        translate(weighted_choice(
+            {
+                true: weight,
+                false: 100 - weight
+            }
+        )(), is_robot)
+    )
+
+def translate(what: str, is_robot) -> str:
+    if not is_robot: return what
+
+    wha = what.lower()
+
+    for k, v in ROBOT_MAP.items():
+        wha = wha.replace(k, v)
+
+    return wha.upper()
+
+def true():
+    return weighted_choice({
+        "By the way, this is true." : 100,
+        "Fun fact, this is true." : 40,
+        "Yeah, this is true." : 60,
+        "Yep." : 20,
+        "Don't feel like answering that one." : 10,
+        "Can you not figure it out yourself? Leave me out of it for once." : 5
+    })
+
+def false():
+    return weighted_choice({
+        "By the way, this is false." : 100,
+        "Fun fact, this is false." : 40,
+        "Nope, this is false." : 60,
+        "Nah." : 20,
+        "Don't feel like answering that one." : 10,
+        "Can you not figure it out yourself? Leave me out of it for once." : 5
+    })
+
+T = TypeVar("T")
+def weighted_choice(options: Dict[T, int]) -> T:
+    if not options:
+        raise ValueError("options dict cannot be empty")
+
+    values = list(options.keys())
+    weights = list(options.values())
+
+    return random.choices(values, weights=weights, k=1)[0]
