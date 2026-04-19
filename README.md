@@ -1,0 +1,1 @@
+Hello libe people! Here's the totally very impressive source code of the bot I made for the discord. It might not get updated here if I make more important changes to it but it should be at least somewhat up-to-date.
