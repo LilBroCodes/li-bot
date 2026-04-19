@@ -13,7 +13,7 @@ async def spread(medium, weight, is_robot, reply = False):
                 true: weight,
                 false: 100 - weight
             }
-        )(), is_robot)
+        )(reply), is_robot)
 
     if reply:
         await medium.reply(text)
@@ -30,24 +30,24 @@ def translate(what: str, is_robot) -> str:
 
     return wha.upper()
 
-def true():
+def true(unsolicited = False):
     return weighted_choice({
         "By the way, this is true." : 100,
         "Fun fact, this is true." : 40,
         "Yeah, this is true." : 60,
-        "Yep." : 20,
-        "Don't feel like answering that one." : 10,
-        "Can you not figure it out yourself? Leave me out of it for once." : 5
+        "Yep." : 20 if not unsolicited else 0,
+        "Don't feel like answering that one." : 10 if not unsolicited else 0,
+        "Can you not figure it out yourself? Leave me out of it for once." : 5 if not unsolicited else 0
     })
 
-def false():
+def false(unsolicited = False):
     return weighted_choice({
         "By the way, this is false." : 100,
         "Fun fact, this is false." : 40,
         "Nope, this is false." : 60,
-        "Nah." : 20,
-        "Don't feel like answering that one." : 10,
-        "Can you not figure it out yourself? Leave me out of it for once." : 5
+        "Nah." : 20 if not unsolicited else 0,
+        "Don't feel like answering that one." : 10 if not unsolicited else 0,
+        "Can you not figure it out yourself? Leave me out of it for once." : 5 if not unsolicited else 0
     })
 
 T = TypeVar("T")

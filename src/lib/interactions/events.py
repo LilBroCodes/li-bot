@@ -14,11 +14,7 @@ def attach(bot: discord.ext.commands.Bot, config, logger: Logger):
 
         if bot.user in message.mentions:
             logger.info(f"Bot mentioned by {message.author.display_name}, spreading wisdom...")
-            await wisdom.spread(message.channel, eightball.shake(message.clean_content, logger).weight, message.author.id in config.read_robots())
-
-    @bot.event
-    async def on_message(message):
-        if message.author.bot:
+            await wisdom.spread(message, eightball.shake(message.clean_content, logger).weight, message.author.id in config.read_robots())
             return
 
         if random.randint(0, config.reply_every()) == config.reply_every():
