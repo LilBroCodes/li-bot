@@ -5,6 +5,8 @@ from typing import List
 
 import lib
 import config
+import dotenv
+dotenv.load_dotenv()
 
 asyncio.set_event_loop(asyncio.new_event_loop())
 bot = discord.AutoShardedBot()

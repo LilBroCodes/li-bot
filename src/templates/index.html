@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LiBot Control Panel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #121212; color: #e0e0e0; }
+        .card { background-color: #1e1e1e; border: 1px solid #333; }
+        .log-box { background-color: #000; color: #0f0; font-family: 'Courier New', Courier, monospace; }
+    </style>
+</head>
+<body class="p-8">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-3xl font-bold mb-8 text-white">LiBot Control Panel</h1>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <!-- Bot Control Card -->
+            <div class="card p-6 rounded-lg shadow-lg">
+                <h2 class="text-xl font-semibold mb-4">Bot Status: <span id="status" class="text-yellow-500">Checking...</span></h2>
+                <div class="flex space-x-4">
+                    <button onclick="startBot()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded transition">Start Bot</button>
+                    <button onclick="stopBot()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded transition">Stop Bot</button>
+                </div>
+            </div>
+
+            <!-- Token Update Card -->
+            <div class="card p-6 rounded-lg shadow-lg">
+                <h2 class="text-xl font-semibold mb-4">Update Token</h2>
+                <div class="flex flex-col space-y-2">
+                    <input type="password" id="token-input" placeholder="Paste new token here" class="bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white">
+                    <button onclick="updateToken()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded transition">Update Token</button>
+                </div>
+                <p id="token-status" class="mt-2 text-sm"></p>
+            </div>
+        </div>
+
+        <!-- Logs Card -->
+        <div class="card p-6 rounded-lg shadow-lg">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold">Live Logs</h2>
+                <button onclick="fetchLogs()" class="text-sm text-gray-400 hover:text-white">Refresh</button>
+            </div>
+            <div id="log-box" class="log-box h-96 overflow-y-auto p-4 rounded text-xs whitespace-pre-wrap">
+                Loading logs...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function updateStatus() {
+            try {
+                const res = await fetch('/status');
+                const data = await res.json();
+                const statusEl = document.getElementById('status');
+                statusEl.innerText = data.status.toUpperCase();
+                statusEl.className = data.status === 'running' ? 'text-green-500' : 'text-red-500';
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function startBot() {
+            await fetch('/start', { method: 'POST' });
+            updateStatus();
+        }
+
+        async function stopBot() {
+            await fetch('/stop', { method: 'POST' });
+            updateStatus();
+        }
+
+        async function fetchLogs() {
+            try {
+                const res = await fetch('/logs');
+                const data = await res.json();
+                const logBox = document.getElementById('log-box');
+                logBox.innerText = data.logs;
+                logBox.scrollTop = logBox.scrollHeight;
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function updateToken() {
+            const token = document.getElementById('token-input').value;
+            if (!token) return;
+            
+            const statusEl = document.getElementById('token-status');
+            try {
+                const res = await fetch('/update_token', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token })
+                });
+                const data = await res.json();
+                statusEl.innerText = data.message;
+                statusEl.className = 'mt-2 text-sm text-green-500';
+                document.getElementById('token-input').value = '';
+            } catch (e) {
+                statusEl.innerText = 'Error updating token';
+                statusEl.className = 'mt-2 text-sm text-red-500';
+            }
+        }
+
+        // Auto refresh
+        setInterval(updateStatus, 5000);
+        setInterval(fetchLogs, 3000);
+        
+        // Initial load
+        updateStatus();
+        fetchLogs();
+    </script>
+</body>
+</html>
