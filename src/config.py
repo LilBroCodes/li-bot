@@ -1,6 +1,7 @@
 from pathlib import Path
 import json
 from dataclasses import dataclass, asdict
+from datetime import datetime as dt
 
 
 RUN_DIR = Path("run")
@@ -12,6 +13,8 @@ class ConfigData:
     log_dir: str = "logs"
     robot_people: str = "robots.json"
     reply_every: int = 1000
+    libe_day: int = 19
+    libe_month: int = 4
 
 
 class Config:
@@ -44,7 +47,16 @@ class Config:
         return RUN_DIR / self.data.robot_people
 
     def reply_every(self) -> int:
+        if self.libe_day() is dt.now().day:
+            return 10
+
         return self.data.reply_every
+
+    def libe_day(self) -> int:
+        return self.data.libe_day
+
+    def libe_month(self) -> int:
+        return self.data.libe_month
 
     def read_robots(self):
         if not self.robot_file.exists():

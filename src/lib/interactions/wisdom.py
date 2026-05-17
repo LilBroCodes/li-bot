@@ -7,13 +7,13 @@ ROBOT_MAP = {
     "i": "1"
 }
 
-async def spread(medium, weight, is_robot, reply = False):
+async def spread(medium, interaction_rule, is_robot, reply = False):
     text = translate(weighted_choice(
             {
-                true: weight,
-                false: 100 - weight
+                true: interaction_rule.weight,
+                false: 100 - interaction_rule.weight
             }
-        )(reply), is_robot)
+        )(reply, interaction_rule.name == "LIBE_FEMBOY"), is_robot)
 
     if reply:
         await medium.reply(text)
@@ -30,7 +30,7 @@ def translate(what: str, is_robot) -> str:
 
     return wha.upper()
 
-def true(unsolicited = False):
+def true(unsolicited = False, femboy = False):
     return weighted_choice({
         "By the way, this is true." : 100,
         "Fun fact, this is true." : 40,
@@ -40,14 +40,14 @@ def true(unsolicited = False):
         "Can you not figure it out yourself? Leave me out of it for once." : 5 if not unsolicited else 0
     })
 
-def false(unsolicited = False):
+def false(unsolicited = False, femboy = False):
     return weighted_choice({
         "By the way, this is false." : 100,
         "Fun fact, this is false." : 40,
         "Nope, this is false." : 60,
         "Nah." : 20 if not unsolicited else 0,
         "Don't feel like answering that one." : 10 if not unsolicited else 0,
-        "Can you not figure it out yourself? Leave me out of it for once." : 5 if not unsolicited else 0
+        f"Can you not figure it out yourself? Leave me out of it for once.{'\n(Dev note: This is the rarest message to get! It has a 0.04% chance of appearing.)' if femboy else ''}" : 5 if not unsolicited else 0
     })
 
 T = TypeVar("T")
